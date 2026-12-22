@@ -3,6 +3,12 @@
 All notable changes to **Thespian** are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.0.2] - Unreleased
+
+### Fixed
+- Confirming a deletion now removes only the custom emote shown in the confirmation dialog. If you have since replaced it, the confirmation is ignored.
+- Deleting an earlier emote while editing another one keeps the editor on the correct entry.
+
 ## [1.0.1] - 2026-10-25
 
 ### Changed
