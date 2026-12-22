@@ -249,7 +249,7 @@ local BTN_W, BTN_H, GAP = 122, 30, 6
 local mainFrame, editor
 local gridButtons, tabButtons = {}, {}
 local currentCat, currentPage = "Greetings", 1
-local editingIndex, pendingDelete
+local editingIndex
 local Refresh, OpenEditor, OpenOptions, ApplySettings, RefreshOptions
 
 local function GetList(cat)
@@ -536,8 +536,10 @@ local function BuildEditor()
     e.delete:SetSize(100, 24); e.delete:SetText("Delete")
     e.delete:SetPoint("BOTTOM", 108, 26)
     e.delete:SetScript("OnClick", function()
-        pendingDelete = editingIndex
-        StaticPopup_Show("THESPIAN_DELETE", DB.customs[editingIndex] and DB.customs[editingIndex].label or "")
+        local entry = DB.customs[editingIndex]
+        if entry then
+            StaticPopup_Show("THESPIAN_DELETE", entry.label, nil, { index = editingIndex, entry = entry })
+        end
     end)
 end
 
@@ -545,12 +547,15 @@ StaticPopupDialogs["THESPIAN_DELETE"] = {
     text = "Delete the emote \"%s\"?",
     button1 = YES,
     button2 = NO,
-    OnAccept = function()
-        if pendingDelete and DB.customs[pendingDelete] then
-            table.remove(DB.customs, pendingDelete)
+    OnAccept = function(_, data)
+        if not data or DB.customs[data.index] ~= data.entry then return end
+        table.remove(DB.customs, data.index)
+        if editingIndex == data.index then
+            editingIndex = nil
+            if editor then editor:Hide() end
+        elseif editingIndex and editingIndex > data.index then
+            editingIndex = editingIndex - 1
         end
-        pendingDelete = nil
-        if editor then editor:Hide() end
         Refresh()
     end,
     timeout = 0,
